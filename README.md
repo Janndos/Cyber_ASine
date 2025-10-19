@@ -1,93 +1,178 @@
-# BCS Project 2-2 Group 9
+# 🔐 Cyber A-Sine Encryption Algorithm — Interactive Cryptography Platform
 
+> A custom-designed encryption algorithm inspired by trigonometric transformations, developed as part of an **interactive educational platform for cryptography**.  
+> Built using **Java (Spring Boot)** and **React**, the platform allows users to explore and compare classical, modern, and experimental encryption algorithms.
 
+---
 
-## Getting started
+## 🧠 Overview
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+The **Cyber A-Sine Algorithm** is a **symmetric encryption scheme** leveraging nonlinear transformations derived from **sine and arcsine functions**.  
+Its purpose is **educational**, designed to illustrate creative cipher design and to show how small mathematical changes can greatly affect security.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+While not intended for production-level encryption, Cyber A-Sine demonstrates principles of nonlinearity, diffusion, and reversibility — key aspects of modern cryptography.
 
-## Add your files
+---
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## 🧩 Core Concept
+
+Unlike conventional ciphers (based on modular arithmetic or XOR operations), **Cyber A-Sine** maps plaintext characters into the domain of the **sine function**, applies multi-layer trigonometric transformations, and then reverses them during decryption using the **arcsine** inverse function.
+
+### ✳️ Character Encoding
+Each plaintext character `c` is normalized into a floating-point value in the range `[-1, 1]`:
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.maastrichtuniversity.nl/I6365608/bcs-project-2-2-group-9.git
-git branch -M main
-git push -uf origin main
+x = (ord(c) - 128) / 128
 ```
 
-## Integrate with your tools
+This ensures compatibility with trigonometric domains and guarantees reversibility.
 
-- [ ] [Set up project integrations](https://gitlab.maastrichtuniversity.nl/I6365608/bcs-project-2-2-group-9/-/settings/integrations)
+### 🔑 Key Generation
+A **256-bit (32-byte)** secret key generates a **unique seed** for each character position `i`:
 
-## Collaborate with your team
+```
+seed_i = Σ key[j] << (8 × (j mod 8)) ⊕ (7919 × i)
+```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+The seed is then expanded into a pseudo-random vector of five values `k0...k4`, each in `[-0.5, 0.5]`.
 
-## Test and Deploy
+### 🔒 Encryption Formula
 
-Use the built-in continuous integration in GitLab.
+```
+y = sin(sin(sin(sin(sin(x + k0) + k1) + k2) + k3) + k4)
+```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+This **five-layer nonlinear mapping** makes the ciphertext highly non-linear and visually unpredictable.
 
-***
+### 🔁 Permutation Layer
+A deterministic shuffle based on the **key hash** permutes the ciphertext, diffusing statistical patterns.
 
-# Editing this README
+### 🔓 Decryption
+To decrypt, reverse the permutation and apply **arcsine** transformations in reverse order:
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+```
+x = arcsin(arcsin(arcsin(arcsin(arcsin(y) − k4) − k3) − k2) − k1) − k0
+```
 
-## Suggestions for a good README
+The recovered `x` is then mapped back to the closest valid ASCII character.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+---
 
-## Name
-Choose a self-explaining name for your project.
+## 🧮 Example Trace
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+```
+'H' → float: −0.3125
+Key: [−0.20, 0.41, −0.33, 0.17, 0.05]
+Rounds: −0.5038 → −0.6902 → −0.7765 → −0.8014 → −0.7691
+Encrypted: −0.7691
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Decrypting −0.7691
+Inverse Rounds: −0.8014 → −0.7765 → −0.6902 → −0.5038 → −0.3125
+Recovered: 'H'
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+---
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## 🧠 Architecture
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```
+bcs-project-2-2-group-9-eugen-dev-cipher/
+│
+├── backend/                   # Java Spring Boot backend (encryption API)
+│   ├── controllers/            # REST endpoints for encryption/decryption
+│   ├── services/               # Cyber A-Sine and other algorithm logic
+│   ├── model/                  # Request/response data models
+│   └── utils/                  # Key generation, PRNG, math utilities
+│
+├── frontend/                  # React-based front-end interface
+│   ├── components/             # UI components for algorithm selection
+│   ├── pages/                  # Interactive encryption demo
+│   ├── assets/                 # Visual resources
+│   └── App.jsx                 # Main React application
+│
+└── README.md                   # Project documentation
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+---
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## 🧪 Comparative Evaluation
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+| Property | Cyber A‑Sine | RSA‑OAEP |
+|-----------|--------------|-----------|
+| Randomness (NIST STS) | ❌ Failed Monobit, Runs, Entropy | ✅ Passed |
+| Avalanche Effect | 23% | 50% (ideal) |
+| PRNG Predictability | Predictable (`java.util.Random`) | Secure |
+| Plaintext Recovery | Fully broken (4 min) | Secure |
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+> **Conclusion:** Cyber A‑Sine is cryptographically weak, but serves as an excellent **educational cipher design experiment**.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+---
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+## 📊 Experiment Summary
 
-## License
-For open source projects, say how it is licensed.
+- **Platform:** Java Spring Boot (Backend) + React (Frontend)  
+- **Compared Algorithms:** Caesar, Vigenère, Enigma, AES, RSA, Cyber A‑Sine  
+- **Tests Conducted:** NIST STS, Avalanche Effect, PRNG analysis, Full plaintext recovery  
+- **Result:** Cyber A‑Sine offers insight into nonlinear reversible design but fails modern cryptographic standards.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+---
+
+## 🧱 Educational Goals
+
+This project serves as a **learning platform** for:
+- Understanding classical and modern encryption algorithms  
+- Exploring algorithmic weaknesses via interactive testing  
+- Visualizing encryption transformations step by step  
+- Designing and evaluating custom ciphers like Cyber A‑Sine
+
+---
+
+## 💻 Technologies Used
+
+- **Java 17 (Spring Boot)** — Backend API and encryption logic  
+- **React.js + CSS** — Frontend interface and visualization  
+- **RESTful Architecture** — Communication between frontend and backend  
+- **JSON** — Request/response format for encryption operations  
+
+---
+
+## 🧩 Future Work
+
+- Replace `java.util.Random` with a secure PRNG (e.g., `SecureRandom`)  
+- Add more trigonometric variants (cosine/tangent models)  
+- Integrate support for additional algorithms (DES, ECC, Diffie‑Hellman)  
+- Include a **cipher design sandbox** for user‑defined transformations  
+- Gamify the platform with cryptography challenges  
+
+---
+
+## 👨‍💻 Authors
+
+**Group 09 – BCS Project 2.2 (Maastricht University)**  
+- Stefano Bertini Coppero  
+- Marios Petrides  
+- Sheena Gallagher  
+- Ethan de Beer  
+- **Eugeniu Gheorghiță**  
+- Bogdan Sârbu  
+- Dima Mykhalchyshen  
+
+---
+
+## 📚 References
+
+- Knuth, D. (1997). *The Art of Computer Programming, Vol. 2*  
+- Daemen, J., & Rijmen, V. (2002). *The Design of Rijndael: AES*  
+- Bellare & Rogaway (1994). *Optimal Asymmetric Encryption*  
+- NIST SP 800‑22. *A Statistical Test Suite for Random and Pseudorandom Number Generators*  
+
+---
+
+## 🗂️ License
+
+This project is provided for **educational and research purposes only**.  
+Not intended for real-world secure communication.
+
+---
+
+*Last updated: October 2025*
